@@ -1,242 +1,592 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+[12.12.2026 22:46] -: <!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#fff0f5">
+  <title>Для любимого Шимо ❤️</title>
 
-const BOT_TOKEN = process.env.BOT_TOKEN;
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-if (!BOT_TOKEN) {
-    console.error("Ошибка: не задан BOT_TOKEN");
-    process.exit(1);
-}
+  <style>
+    :root {
+      --tg-theme-bg-color: #fff0f5;
+      --tg-theme-text-color: #542b3b;
+      --tg-theme-button-color: #ed8eae;
+      --tg-theme-button-text-color: #ffffff;
 
-const API = `https://api.telegram.org/bot${BOT_TOKEN}`;
+      --bg: var(--tg-theme-bg-color, #fff0f5);
+      --text: var(--tg-theme-text-color, #542b3b);
+      --button: var(--tg-theme-button-color, #ed8eae);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
 
-let state = {
-    status: "idle",
-    message: "Готов к выставлению счёта",
-    chatId: null,
-    payload: "topup_45",
-    invoiceSent: false
-};
+      --pink: #ff9fbd;
+      --dark-pink: #e8759d;
+      --light-pink: #ffe0eb;
+    }
 
-let updateOffset = 0;
-let polling = false;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-async function telegram(method, data = {}) {
-    const response = await fetch(${API}/${method}, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data),
-        signal: AbortSignal.timeout(15000)
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: background 0.4s;
+    }
+
+    button {
+      font: inherit;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 22px;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(36px, 10vw, 48px);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      font-weight: 500;
+    }
+
+    .intro-text {
+      font-size: 16px;
+      line-height: 1.7;
+      opacity: 0.75;
+      max-width: 290px;
+      margin: 0 auto 30px;
+    }
+
+    .decor-heart {
+      font-size: 48px;
+      margin-bottom: 20px;
+      animation: heartbeat 1.5s infinite;
+    }
+
+    .main-button {
+      background: var(--button);
+      color: var(--button-text);
+      border-radius: 50px;
+      padding: 17px 35px;
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 54px;
+      box-shadow: 0 8px 25px rgba(220, 100, 145, 0.22);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .main-button:active {
+      transform: scale(0.95);
+    }
+
+    /* Подарок */
+
+    .gift-area {
+      width: 100%;
+      min-height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 15px 0 20px;
+    }
+
+    .gift {
+      width: 190px;
+      height: 165px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.4s;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .gift:hover {
+      transform: scale(1.04);
+    }
+
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      width: 190px;
+      height: 125px;
+      background: linear-gradient(135deg, #ffb6cc, #ed719c);
+      border-radius: 8px 8px 15px 15px;
+      box-shadow: 0 14px 30px rgba(200, 80, 120, 0.25);
+      overflow: hidden;
+    }
+
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 100%;
+      background: #ffe5ed;
+      left: 78px;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 28px;
+      left: -9px;
+      width: 208px;
+      height: 38px;
+      background: linear-gradient(135deg, #ffcadb, #ff9dbb);
+      border-radius: 7px;
+      z-index: 3;
+      box-shadow: 0 5px 12px rgba(180, 60, 100, 0.18);
+      transition: transform 0.8s ease;
+    }
+
+    .gift-lid::after {
+      content: "";
+      position: absolute;
+      left: 86px;
+      width: 34px;
+      height: 100%;
+      background: #fff0f5;
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 90px;
+      height: 55px;
+      transition: transform 0.5s, opacity 0.5s;
+    }
+
+    .bow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 36px;
+    }
+
+    .bow::before,
+    .bow::after {
+      content: "";
+      position: absolute;
+      width: 37px;
+      height: 27px;
+      border: 7px solid #fff0f5;
+      border-radius: 50% 50% 10% 50%;
+      top: 0;
+    }
+
+    .bow::before {
+      left: 0;
+      transform: rotate(25deg);
+    }
+
+    .bow::after {
+      right: 0;
+      transform: scaleX(-1) rotate(25deg);
+    }
+
+    .bow-center {
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff0f5;
+      top: 12px;
+      left: 31px;
+      z-index: 2;
+    }
+
+    .ribbon-tail {
+      position: absolute;
+      top: 28px;
+      left: 42px;
+      width: 8px;
+      height: 35px;
+      background: #fff0f5;
+      border-radius: 4px;
+    }
+
+    .gift.opened {
+      animation: none;
+    }
+
+    .gift.opened .gift-lid {
+      transform: translateY(-100px) rotate(-12deg);
+    }
+
+    .gift.opened .ribbon {
+      transform: translate(-50%, -90px) rotate(30deg);
+      opacity: 0;
+    }
+
+    .instruction {
+      font-size: 17px;
+      line-height: 1.6;
+      opacity: 0.8;
+      max-width: 280px;
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.5;
+      margin-top: 12px;
+    }
+
+    /* Финал */
+
+    .final-heart {
+      font-size: 95px;
+      margin-bottom: 25px;
+      animation: heartbeat 1s infinite;
+      filter: drop-shadow(0 10px 15px rgba(220, 70, 120, 0.2));
+    }
+
+    .final-title {
+      font-family: Georgia, serif;
+      font-size: clamp(32px, 9vw, 43px);
+      line-height: 1.3;
+      margin-bottom: 20px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    .final-message {
+      font-size: 17px;
+      line-height: 1.7;
+      max-width: 310px;
+      opacity: 0.8;
+    }
+
+    .signature {
+      margin-top: 35px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      opacity: 0.6;
+    }
+
+    /* Падающие сердечки */
+
+    .falling-heart {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 10;
+      animation: fall linear forwards;
+      opacity: 0.9;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.13); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .app {
+        padding: 20px 16px;
+      }
+
+      .gift {
+        transform: scale(0.88);
+      }
+
+      h1 {
+        font-size: 35px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <!-- ЭКРАН 1 -->
+    <section class="screen active" id="screen1">
+      <div class="decor-heart">♡</div>
+
+      <div class="subtitle">маленькое послание</div>
+
+      <h1>для любимого<br>шимо</h1>
+[12.12.2026 22:46] -: <p class="intro-text">
+        Я приготовила для тебя кое-что особенное.
+        Это маленький сюрприз, сделанный с большой любовью 💗
+      </p>
+
+      <button class="main-button" id="startButton">
+        Открыть сюрприз ♡
+      </button>
+    </section>
+
+    <!-- ЭКРАН 2 -->
+    <section class="screen" id="screen2">
+
+      <div class="subtitle">только для тебя</div>
+
+      <h1>Твой подарок 🎀</h1>
+
+      <p class="instruction">
+        Здесь кое-что спрятано...
+        Развяжи ленточку, чтобы узнать что внутри!
+      </p>
+
+      <div class="gift-area">
+        <div class="gift" id="gift">
+          <div class="gift-box"></div>
+          <div class="gift-lid"></div>
+
+          <div class="ribbon">
+            <div class="bow"></div>
+            <div class="bow-center"></div>
+            <div class="ribbon-tail"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="instruction" id="giftInstruction">
+        Нажми на бантик, чтобы развязать его 💕
+      </p>
+
+      <p class="hint">один маленький сюрприз для тебя</p>
+
+    </section>
+
+    <!-- ЭКРАН 3 -->
+    <section class="screen" id="screen3">
+
+      <div class="final-heart">❤️</div>
+
+      <div class="subtitle">от всего сердца</div>
+
+      <h1 class="final-title">
+        я люблю тебя
+      </h1>
+
+      <p class="final-message">
+        и ты мое все:3
+        <br><br>
+        Ты делаешь мой мир намного счастливее.
+        Спасибо, что ты есть у меня.
+        Я очень-очень тебя люблю! 💗
+      </p>
+
+      <div class="signature">
+        НАВСЕГДА ТВОЯ ♡
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Telegram Web App initialization
+
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Получаем имя пользователя Telegram
+
+    const user = tg?.initDataUnsafe?.user;
+
+    if (user) {
+      const firstName = user.first_name || "Шимо";
+      document.querySelector("#screen1 h1").innerHTML =
+        "для любимого<br>" + escapeHTML(firstName.toLowerCase());
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    // Тактильная отдача
+
+    function haptic() {
+      try {
+        tg?.HapticFeedback?.impactOccurred("light");
+      } catch (e) {
+        // В обычном браузере вибрация не требуется
+      }
+    }
+
+    // Переключение экранов
+
+    function showScreen(number) {
+      document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+      });
+
+      document.getElementById("screen" + number).classList.add("active");
+    }
+
+    // Первый экран
+
+    document.getElementById("startButton").addEventListener("click", () => {
+      haptic();
+      showScreen(2);
     });
 
-    const result = await response.json();
+    // Открытие подарка
 
-    if (!result.ok) {
-        throw new Error(result.description  "Ошибка Telegram API");
+    const gift = document.getElementById("gift");
+    const giftInstruction = document.getElementById("giftInstruction");
+
+    let isOpened = false;
+
+    gift.addEventListener("click", () => {
+      if (isOpened) return;
+
+      isOpened = true;
+      haptic();
+
+      gift.classList.add("opened");
+
+      giftInstruction.textContent = "Ленточка развязана... 💗";
+
+      // Небольшая пауза перед финалом
+
+      setTimeout(() => {
+        showScreen(3);
+        startHeartRain();
+      }, 1200);
+    });
+
+    // Анимация падающих сердечек
+
+    function createHeart() {
+      const heart = document.createElement("div");
+
+      const hearts = ["❤️", "💗", "💕", "💖", "💘", "💓"];
+
+      heart.className = "falling-heart";
+      heart.textContent = hearts[
+        Math.floor(Math.random() * hearts.length)
+      ];
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (15 + Math.random() * 25) + "px";
+      heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 7500);
     }
 
-    return result.result;
-}
+    let heartRainStarted = false;
 
-function setState(status, message) {
-    state.status = status;
-    state.message = message;
-    console.log(`[${status}] ${message}`);
-}
+    function startHeartRain() {
+      if (heartRainStarted) return;
 
-async function processUpdate(update) {
-    // Проверяем предварительный запрос оплаты
-    if (update.pre_checkout_query) {
-        const query = update.pre_checkout_query;
+      heartRainStarted = true;
 
-        if (
-            query.invoice_payload !== "topup_45" 
-            String(query.from.id) !== String(state.chatId)
-        ) {
-            return;
-        }
+      // Первая волна сердечек
 
-        try {
-            await telegram("answerPreCheckoutQuery", {
-                pre_checkout_query_id: query.id,
-                ok: true
-            });
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 120);
+      }
 
-            setState(
-                "pre_checkout_ok",
-                "Предварительная проверка оплаты пройдена. Ожидание завершения платежа..."
-            );
-        } catch (error) {
-            setState("error", "Ошибка подтверждения оплаты: " + error.message);
-        }
+      // Продолжающийся романтический дождь
+
+      setInterval(createHeart, 450);
     }
+  </script>
 
-    // Проверяем фактическую успешную оплату
-    if (update.message?.successful_payment) {
-        const payment = update.message.successful_payment;
-
-        if (
-            payment.invoice_payload === "topup_45" &&
-            String(update.message.from.id) === String(state.chatId) &&
-            payment.currency === "XTR" &&
-            payment.total_amount === 45
-        ) {
-            setState(
-                "paid",
-                "Оплата подтверждена! Получено 45 Telegram Stars."
-            );
-        }
-    }
-}
-
-// Long polling: Telegram удерживает запрос до появления обновлений
-async function startPolling() {
-    if (polling) return;
-
-    polling = true;
-
-    while (polling) {
-        try {
-            const updates = await telegram("getUpdates", {
-                offset: updateOffset,
-                timeout: 2,
-                allowed_updates: [
-                    "pre_checkout_query",
-                    "message"
-                ]
-            });
-
-            for (const update of updates) {
-                updateOffset = update.update_id + 1;
-                await processUpdate(update);
-            }
-        } catch (error) {
-            console.error("Ошибка getUpdates:", error.message);
-
-            if (state.status !== "paid") {
-                state.message =
-                    "Ошибка получения обновлений Telegram. Повторная попытка...";
-            }
-
-            await new Promise(resolve => setTimeout(resolve, 2000));
-        }
-    }
-}
-
-async function readBody(req) {
-    let body = "";
-
-    for await (const chunk of req) {
-        body += chunk;
-
-        if (body.length > 10000) {
-            throw new Error("Слишком большой запрос");
-        }
-    }
-
-    return JSON.parse(body  "{}");
-}
-
-const server = http.createServer(async (req, res) => {
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", "no-store");
-
-    if (req.method === "GET" && req.url === "/") {
-        const html = fs.readFileSync(
-            path.join(__dirname, "pay-bot.html")
-        );
-
-        res.writeHead(200, {
-            "Content-Type": "text/html; charset=utf-8"
-        });
-
-        return res.end(html);
-    }
-
-    if (req.method === "GET" && req.url === "/api/status") {
-        return res.end(JSON.stringify(state));
-    }
-
-    if (req.method === "POST" && req.url === "/api/invoice") {
-        try {
-            const body = await readBody(req);
-            const chatId = String(body.chatId  "").trim();
-
-            if (!/^\d+$/.test(chatId)) {
-                res.writeHead(400);
-                return res.end(JSON.stringify({
-                    error: "Введите корректный числовой Telegram ID"
-                }));
-            }
-
-            if (
-                state.status === "waiting" ||
-                state.status === "pre_checkout_ok"
-            ) {
-                res.writeHead(409);
-                return res.end(JSON.stringify({
-                    error: "Предыдущий платёж ещё не завершён"
-                }));
-            }
-
-            state = {
-                status: "sending",
-                message: "Отправка счёта в Telegram...",
-                chatId,
-                payload: "topup_45",
-                invoiceSent: false
-            };
-
-            const invoice = await telegram("sendInvoice", {
-                chat_id: Number(chatId),
-                title: "Пополнение баланса бота",
-                description: "Пополнение на 45 звёзд",
-                payload: "topup_45",
-                currency: "XTR",
-                provider_token: "",
-                prices: [
-                    {
-                        label: "Звёзды",
-                        amount: 45
-                    }
-                ]
-            });
-
-            state.invoiceSent = true;
-
-            setState(
-                "waiting",
-                "Счёт отправлен в Telegram. Ожидание оплаты..."
-            );
-
-            // Запускаем получение обновлений после выставления счёта
-            startPolling();
-
-            return res.end(JSON.stringify({
-                success: true,
-                message: state.message,
-                invoiceMessageId: invoice.message_id
-            }));
-
-        } catch (error) {
-            setState("error", error.message);
-
-            res.writeHead(500);
-            return res.end(JSON.stringify({
-                error: error.message
-            }));
-        }
-    }
-
-    res.writeHead(404);
-    res.end(JSON.stringify({
-        error: "Not found"
-    }));
-});
-
-server.listen(3000, "127.0.0.1", () => {
-    console.log("Payment server: http://127.0.0.1:3000");
-});
+</body>
+</html>
