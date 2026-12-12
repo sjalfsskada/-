@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#fff0f5">
+  <title>Для любимого Шимо ❤️</title>
+
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      --tg-theme-bg-color: #fff0f5;
+      --tg-theme-text-color: #542b3b;
+      --tg-theme-button-color: #ed8eae;
+      --tg-theme-button-text-color: #ffffff;
+
+      --bg: var(--tg-theme-bg-color, #fff0f5);
+      --text: var(--tg-theme-text-color, #542b3b);
+      --button: var(--tg-theme-button-color, #ed8eae);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+
+      --pink: #ff9fbd;
+      --dark-pink: #e8759d;
+      --light-pink: #ffe0eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: background 0.4s;
+    }
+
+    button {
+      font: inherit;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 22px;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(36px, 10vw, 48px);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      font-weight: 500;
+    }
+
+    .intro-text {
+      font-size: 16px;
+      line-height: 1.7;
+      opacity: 0.75;
+      max-width: 290px;
+      margin: 0 auto 30px;
+    }
+
+    .decor-heart {
+      font-size: 48px;
+      margin-bottom: 20px;
+      animation: heartbeat 1.5s infinite;
+    }
+
+    .main-button {
+      background: var(--button);
+      color: var(--button-text);
+      border-radius: 50px;
+      padding: 17px 35px;
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 54px;
+      box-shadow: 0 8px 25px rgba(220, 100, 145, 0.22);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .main-button:active {
+      transform: scale(0.95);
+    }
+
+    /* Подарок */
+
+    .gift-area {
+      width: 100%;
+      min-height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 15px 0 20px;
+    }
+
+    .gift {
+      width: 190px;
+      height: 165px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.4s;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .gift:hover {
+      transform: scale(1.04);
+    }
+
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      width: 190px;
+      height: 125px;
+      background: linear-gradient(135deg, #ffb6cc, #ed719c);
+      border-radius: 8px 8px 15px 15px;
+      box-shadow: 0 14px 30px rgba(200, 80, 120, 0.25);
+      overflow: hidden;
+    }
+
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 100%;
+      background: #ffe5ed;
+      left: 78px;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 28px;
+      left: -9px;
+      width: 208px;
+      height: 38px;
+      background: linear-gradient(135deg, #ffcadb, #ff9dbb);
+      border-radius: 7px;
+      z-index: 3;
+      box-shadow: 0 5px 12px rgba(180, 60, 100, 0.18);
+      transition: transform 0.8s ease;
+    }
+
+    .gift-lid::after {
+      content: "";
+      position: absolute;
+      left: 86px;
+      width: 34px;
+      height: 100%;
+      background: #fff0f5;
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 90px;
+      height: 55px;
+      transition: transform 0.5s, opacity 0.5s;
+    }
+
+    .bow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 36px;
+    }
+
+    .bow::before,
+    .bow::after {
+      content: "";
+      position: absolute;
+      width: 37px;
+      height: 27px;
+      border: 7px solid #fff0f5;
+      border-radius: 50% 50% 10% 50%;
+      top: 0;
+    }
+
+    .bow::before {
+      left: 0;
+      transform: rotate(25deg);
+    }
+
+    .bow::after {
+      right: 0;
+      transform: scaleX(-1) rotate(25deg);
+    }
+
+    .bow-center {
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff0f5;
+      top: 12px;
+      left: 31px;
+      z-index: 2;
+    }
+
+    .ribbon-tail {
+      position: absolute;
+      top: 28px;
+      left: 42px;
+      width: 8px;
+      height: 35px;
+      background: #fff0f5;
+      border-radius: 4px;
+    }
+
+    .gift.opened {
+      animation: none;
+    }
+
+    .gift.opened .gift-lid {
+      transform: translateY(-100px) rotate(-12deg);
+    }
+
+    .gift.opened .ribbon {
+      transform: translate(-50%, -90px) rotate(30deg);
+      opacity: 0;
+    }
+
+    .instruction {
+      font-size: 17px;
+      line-height: 1.6;
+      opacity: 0.8;
+      max-width: 280px;
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.5;
+      margin-top: 12px;
+    }
+
+    /* Финал */
+
+    .final-heart {
+      font-size: 95px;
+      margin-bottom: 25px;
+      animation: heartbeat 1s infinite;
+      filter: drop-shadow(0 10px 15px rgba(220, 70, 120, 0.2));
+    }
+
+    .final-title {
+      font-family: Georgia, serif;
+      font-size: clamp(32px, 9vw, 43px);
+      line-height: 1.3;
+      margin-bottom: 20px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    .final-message {
+      font-size: 17px;
+      line-height: 1.7;
+      max-width: 310px;
+      opacity: 0.8;
+    }
+
+    .signature {
+      margin-top: 35px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      opacity: 0.6;
+    }
+
+    /* Падающие сердечки */
+
+    .falling-heart {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 10;
+      animation: fall linear forwards;
+      opacity: 0.9;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.13); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .app {
+        padding: 20px 16px;
+      }
+
+      .gift {
+        transform: scale(0.88);
+      }
+
+      h1 {
+        font-size: 35px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <!-- ЭКРАН 1 -->
+    <section class="screen active" id="screen1">
+      <div class="decor-heart">♡</div>
+
+      <div class="subtitle">маленькое послание</div>
+
+      <h1>для любимого<br>шимо</h1>
+
+      <p class="intro-text">
+        Я приготовила для тебя кое-что особенное.
+        Это маленький сюрприз, сделанный с большой любовью 💗
+      </p>
+
+      <button class="main-button" id="startButton">
+        Открыть сюрприз ♡
+      </button>
+    </section>
+
+    <!-- ЭКРАН 2 -->
+    <section class="screen" id="screen2">
+
+      <div class="subtitle">только для тебя</div>
+
+      <h1>Твой подарок 🎀</h1>
+
+      <p class="instruction">
+        Здесь кое-что спрятано...
+        Развяжи ленточку, чтобы узнать что внутри!
+      </p>
+
+      <div class="gift-area">
+        <div class="gift" id="gift">
+          <div class="gift-box"></div>
+          <div class="gift-lid"></div>
+
+          <div class="ribbon">
+            <div class="bow"></div>
+            <div class="bow-center"></div>
+            <div class="ribbon-tail"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="instruction" id="giftInstruction">
+        Нажми на бантик, чтобы развязать его 💕
+      </p>
+
+      <p class="hint">один маленький сюрприз для тебя</p>
+
+    </section>
+
+    <!-- ЭКРАН 3 -->
+    <section class="screen" id="screen3">
+
+      <div class="final-heart">❤️</div>
+
+      <div class="subtitle">от всего сердца</div>
+
+      <h1 class="final-title">
+        я люблю тебя
+      </h1>
+
+      <p class="final-message">
+        и ты мое все:3
+        <br><br>
+        Ты делаешь мой мир намного счастливее.
+        Спасибо, что ты есть у меня.
+        Я очень-очень тебя люблю! 💗
+      </p>
+
+      <div class="signature">
+        НАВСЕГДА ТВОЯ ♡
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Telegram Web App initialization
+
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Получаем имя пользователя Telegram
+
+    const user = tg?.initDataUnsafe?.user;
+
+    if (user) {
+      const firstName = user.first_name || "Шимо";
+      document.querySelector("#screen1 h1").innerHTML =
+        "для любимого<br>" + escapeHTML(firstName.toLowerCase());
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    // Тактильная отдача
+
+    function haptic() {
+      try {
+        tg?.HapticFeedback?.impactOccurred("light");
+      } catch (e) {
+        // В обычном браузере вибрация не требуется
+      }
+    }
+
+    // Переключение экранов
+
+    function showScreen(number) {
+      document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+      });
+
+      document.getElementById("screen" + number).classList.add("active");
+    }
+
+    // Первый экран
+
+    document.getElementById("startButton").addEventListener("click", () => {
+      haptic();
+      showScreen(2);
+    });
+
+    // Открытие подарка
+
+    const gift = document.getElementById("gift");
+    const giftInstruction = document.getElementById("giftInstruction");
+
+    let isOpened = false;
+
+    gift.addEventListener("click", () => {
+      if (isOpened) return;
+
+      isOpened = true;
+      haptic();
+
+      gift.classList.add("opened");
+
+      giftInstruction.textContent = "Ленточка развязана... 💗";
+
+      // Небольшая пауза перед финалом
+
+      setTimeout(() => {
+        showScreen(3);
+        startHeartRain();
+      }, 1200);
+    });
+
+    // Анимация падающих сердечек
+
+    function createHeart() {
+      const heart = document.createElement("div");
+
+      const hearts = ["❤️", "💗", "💕", "💖", "💘", "💓"];
+
+      heart.className = "falling-heart";
+      heart.textContent = hearts[
+        Math.floor(Math.random() * hearts.length)
+      ];
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (15 + Math.random() * 25) + "px";
+      heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 7500);
+    }
+
+    let heartRainStarted = false;
+
+    function startHeartRain() {
+      if (heartRainStarted) return;
+
+      heartRainStarted = true;
+
+      // Первая волна сердечек
+
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 120);
+      }
+
+      // Продолжающийся романтический дождь
+
+      setInterval(createHeart, 450);
+    }
+  </script>
+
+</body>
+</html>
+
